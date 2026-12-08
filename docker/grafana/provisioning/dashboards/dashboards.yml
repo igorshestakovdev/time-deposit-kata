@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: time-deposit
+    orgId: 1
+    folder: Time Deposit
+    type: file
+    disableDeletion: false
+    options:
+      path: /var/lib/grafana/dashboards

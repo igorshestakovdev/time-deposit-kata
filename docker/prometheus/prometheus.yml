@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: time-deposit-kata
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: operator
+      password: operator
+    static_configs:
+      - targets:
+          - app:8080

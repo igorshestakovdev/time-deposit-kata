@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: time-deposit-kata
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/time_deposit}
+    username: ${DATABASE_USERNAME:time_deposit}
+    password: ${DATABASE_PASSWORD:time_deposit}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    contexts: schema
+
+app:
+  clock:
+    zone: ${APP_CLOCK_ZONE:UTC}
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    tags:
+      application: time-deposit-kata
+    distribution:
+      percentiles-histogram:
+        http:
+          server:
+            requests: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,59 @@
+name: time-deposit-kata
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: time_deposit
+      POSTGRES_USER: ${DATABASE_USERNAME:-time_deposit}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-time_deposit}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - time-deposit-db:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-jdbc:postgresql://db:5432/time_deposit}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-time_deposit}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-time_deposit}
+      SPRING_LIQUIBASE_CONTEXTS: schema,demo
+    ports:
+      - "8080:8080"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    depends_on:
+      - app
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  time-deposit-db:

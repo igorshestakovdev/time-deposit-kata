@@ -1,5 +1,7 @@
-node_modules/
+﻿node_modules/
 target/
+*.class
+*.log
 .DS_Store
 bin/
 obj/
@@ -8,7 +10,4 @@ __pycache__/
 .idea/
 package-lock.json
 .vscode/
-yarn-error.log
-npm-debug.log*
 *.iml
-*.DotSettings.user
